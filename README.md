@@ -2,7 +2,7 @@
 
 A full-stack Trello clone built with React, Node.js, and PostgreSQL.
 
-## 🚀 Tech Stack
+## Tech Stack
 
 ### Frontend
 - **React (Vite)**: Component-based UI.
@@ -65,10 +65,3 @@ A full-stack Trello clone built with React, Node.js, and PostgreSQL.
    ```bash
    npm run dev
    ```
-
-## 🧠 Assumptions
-
-1. **Database**: We assume a PostgreSQL database is accessible via the `DATABASE_URL` provided in the environment variables.
-2. **Environment**: The project assumes a local development environment using Node.js and standard package managers.
-3. **CORS**: The server assumes the client is running on `http://localhost:5173` unless otherwise specified in `CLIENT_URL`.
-4. **Data Persistence**: All board data is stored in the relational database, and migrations must be applied before use.
