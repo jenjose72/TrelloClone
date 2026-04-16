@@ -17,8 +17,19 @@ const app = express();
 // Middleware
 app.use(helmet());
 app.use(morgan('dev'));
-app.use(cors({ origin: process.env.CLIENT_URL }));
+
+const corsOrigins = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : ['http://localhost:5173'];
+app.use(cors({
+    origin: process.env.NODE_ENV === 'production' ? corsOrigins : true,
+    credentials: true,
+}));
+
 app.use(express.json());
+
+// Monitoring
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
+});
 
 // Routes
 app.use('/api/v1/boards', boardsRouter);
