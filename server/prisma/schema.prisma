@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Board {
+  id         String   @id @default(cuid())
+  title      String
+  background String   @default("#0052cc")
+  isStarred  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  lists      List[]
+}
+
+model List {
+  id        String   @id @default(cuid())
+  title     String
+  position  Float
+  boardId   String
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards     Card[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([boardId])
+}
+
+model Card {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  position    Float
+  listId      String
+  list        List            @relation(fields: [listId], references: [id], onDelete: Cascade)
+  archived    Boolean         @default(false)
+  dueDate     DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  labels      CardLabel[]
+  members     CardMember[]
+  checklistItems ChecklistItem[]
+
+  @@index([listId])
+}
+
+model Label {
+  id    String      @id @default(cuid())
+  name  String
+  color String
+  cards CardLabel[]
+}
+
+model Member {
+  id       String       @id @default(cuid())
+  name     String
+  email    String       @unique
+  avatarUrl String?
+  cards    CardMember[]
+}
+
+model CardLabel {
+  cardId  String
+  labelId String
+  card    Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, labelId])
+  @@index([cardId])
+  @@index([labelId])
+}
+
+model CardMember {
+  cardId   String
+  memberId String
+  card     Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, memberId])
+  @@index([cardId])
+  @@index([memberId])
+}
+
+model ChecklistItem {
+  id        String   @id @default(cuid())
+  text      String
+  done      Boolean  @default(false)
+  position  Int
+  cardId    String
+  card     Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([cardId])
+}
